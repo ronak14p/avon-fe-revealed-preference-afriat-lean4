@@ -1,0 +1,131 @@
+RP.bottleneck_min {I G : Type} [Fintype I] [Fintype G] (D : RP.Data I G) (k : ℕ) :
+  IsLeast {e | e = 1 ∨ RP.blocked D k e} (RP.critical D k)
+RP.best_subsample {I G : Type} [Fintype I] [Fintype G] (D : RP.Data I G) (k : ℕ) :
+  IsGreatest {b | ∃ s, s.card ≤ k ∧ 0 ≤ b ∧ b ≤ 1 ∧ ∀ e < b, RP.Pass D s e} (RP.critical D k)
+RP.hits_iff {I G : Type} [Fintype I] [Fintype G] (D : RP.Data I G) [DecidableEq I] (s : Finset I) (e : ℝ) :
+  RP.Pass D s e ↔ ∀ (v : Finset I), RP.Obstruction D e v → ∃ i ∈ v, i ∈ s
+RP.transversal_min {I G : Type} [Fintype I] [Fintype G] (D : RP.Data I G) [DecidableEq I] (e : ℝ) :
+  IsLeast {m | ∃ s, s.card = m ∧ ∀ (v : Finset I), RP.Obstruction D e v → ∃ i ∈ v, i ∈ s} (RP.deletions D e)
+RP.ratio_self {I G : Type} [Fintype G] (D : RP.Data I G) (i : I) : RP.ratio D i i = 1
+RP.ratio_pos {I G : Type} [Fintype G] (D : RP.Data I G) (i j : I) : 0 < RP.ratio D i j
+RP.ratio_le {I G : Type} [Fintype G] (D : RP.Data I G) (i j : I) (e : ℝ) :
+  RP.ratio D i j ≤ e ↔ RP.cost (D.p i) (D.x j) ≤ e * RP.cost (D.p i) (D.x i)
+RP.ratio_lt {I G : Type} [Fintype G] (D : RP.Data I G) (i j : I) (e : ℝ) :
+  RP.ratio D i j < e ↔ RP.cost (D.p i) (D.x j) < e * RP.cost (D.p i) (D.x i)
+RP.sarp_warp {I G : Type} [Fintype G] (D : RP.Data I G) (h : RP.SARP D) : RP.WARP D
+RP.sarp_garp {I G : Type} [Fintype G] (D : RP.Data I G) (h : RP.SARP D) : RP.GARP D
+RP.mem_reach {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] (i j : I) :
+  j ∈ RP.reach D i ↔ Relation.ReflTransGen (RP.R D) i j
+RP.sub_reach {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] {i j : I} (h : RP.R D i j) :
+  RP.reach D j ⊆ RP.reach D i
+RP.rank_drop {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] (h : RP.GARP D) {i j : I} (hp : RP.P D i j) :
+  (RP.reach D j).card < (RP.reach D i).card
+RP.gap_bounds {I : Type} [Fintype I] (d : I → I → ℝ) :
+  ∃ m M, 0 < m ∧ m ≤ M ∧ ∀ (i j : I), -M ≤ d i j ∧ (0 < d i j → m ≤ d i j)
+RP.geometric_support {m M d : ℝ} {a b : ℕ} (hm : 0 < m) (hM : m ≤ M) (hd : -M ≤ d) (hg : 0 < d → m ≤ d)
+  (hw : d ≤ 0 → b ≤ a) (hs : d < 0 → b < a) :
+  have q := m / (m + M);
+  -q ^ b ≤ -q ^ a + q ^ a / m * d
+RP.garp_afriat {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] (h : RP.GARP D) : RP.Afriat D
+RP.unit_cost {I : Type} [DecidableEq I] [Fintype I] (p : I → ℝ) (j : I) : RP.cost p (RP.unitBundle j) = p j
+RP.market_ratio {I : Type} [DecidableEq I] [Fintype I] {w : I → I → ℝ} (hw : ∀ (i j : I), 0 < w i j) (i j : I)
+  (hd : w i i = 1) : RP.ratio (RP.market w hw) i j = w i j
+RP.triangle_weak {n : ℕ} (i j : Fin n) : RP.R (RP.triangle n) i j ↔ i = j ∨ RP.Arrow i j
+RP.triangle_strict {n : ℕ} {i j : Fin n} (ha : RP.Arrow i j) : RP.P (RP.triangle n) i j
+RP.warp_separation {n : ℕ} (hn : 3 ≤ n) : RP.WARP (RP.triangle n) ∧ ¬RP.SARP (RP.triangle n) ∧ ¬RP.GARP (RP.triangle n)
+RP.garp_separation : RP.GARP RP.flatMarket ∧ ¬RP.WARP RP.flatMarket
+RP.full_pass {I G : Type} [Fintype G] (D : RP.Data I G) : RP.eGARP D 1 ↔ RP.GARP D
+RP.pass_mono {I G : Type} [Fintype G] (D : RP.Data I G) {s t : Finset I} {e f : ℝ} (hst : s ⊆ t) (hef : e ≤ f)
+  (h : RP.Pass D s f) : RP.Pass D t e
+RP.fail_cycle {I G : Type} [Fintype G] (D : RP.Data I G) {s : Finset I} {e : ℝ} (he : e ≤ 1) (h : ¬RP.Pass D s e) :
+  RP.Cycle D s e
+RP.cycle_fail {I G : Type} [Fintype G] (D : RP.Data I G) {s : Finset I} {e f : ℝ} (h : RP.Cycle D s e) (hef : e < f) :
+  ¬RP.Pass D s f
+RP.pass_iff_no_pair_path {I G : Type} [Fintype G] (D : RP.Data I G) (s : Finset I) (e : ℝ) :
+  RP.Pass D s e ↔ ¬∃ i j, i ∉ s ∧ j ∉ s ∧ RP.ratio D i j < e ∧ Relation.ReflTransGen (RP.Edge D s e) j i
+RP.fits_zero {I G : Type} [Fintype G] (D : RP.Data I G) (e : ℝ) : RP.Fits D 0 e ↔ RP.eGARP D e
+RP.mem_sizes {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] (e : ℝ) (n : ℕ) :
+  n ∈ RP.sizes D e ↔ ∃ s, RP.Pass D s e ∧ s.card = n
+RP.sizes_nonempty {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] (e : ℝ) : (RP.sizes D e).Nonempty
+RP.optimal_deletion {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] (e : ℝ) :
+  ∃ s, RP.Pass D s e ∧ s.card = RP.deletions D e
+RP.deletion_le {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] (k : ℕ) (e : ℝ) :
+  RP.deletions D e ≤ k ↔ RP.Fits D k e
+RP.deletion_mono {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] {e f : ℝ} (hef : e ≤ f) :
+  RP.deletions D e ≤ RP.deletions D f
+RP.hm_maximum {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] :
+  IsGreatest {n | ∃ s, RP.Pass D s 1 ∧ Fintype.card I - s.card = n} (RP.HM D)
+RP.ratio_grid {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] (i j : I) : RP.ratio D i j ∈ RP.grid D
+RP.grid_pos {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] {x : ℝ} (hx : x ∈ RP.grid D) : 0 < x
+RP.candidate_one {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] (k : ℕ) : 1 ∈ RP.candidates D k
+RP.critical_spec {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] (k : ℕ) :
+  RP.critical D k ∈ RP.grid D ∧ (RP.critical D k = 1 ∨ RP.blocked D k (RP.critical D k))
+RP.critical_bounds {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] (k : ℕ) :
+  0 < RP.critical D k ∧ RP.critical D k ≤ 1
+RP.blocked_bound {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] {k : ℕ} {e : ℝ} (hb : RP.blocked D k e) :
+  RP.critical D k ≤ e
+RP.below_critical {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] {k : ℕ} {e : ℝ} (he : e < RP.critical D k) :
+  RP.Fits D k e
+RP.fits_bound {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] {k : ℕ} {e : ℝ} (he : e ≤ 1) (h : RP.Fits D k e) :
+  e ≤ RP.critical D k
+RP.sharp_frontier {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] (k : ℕ) {e : ℝ} (he : e ≤ 1) :
+  RP.deletions D e ≤ k ↔ e < RP.critical D k ∨ e = RP.critical D k ∧ RP.Fits D k (RP.critical D k)
+RP.critical_lub {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] (k : ℕ) :
+  IsLUB {e | 0 ≤ e ∧ e ≤ 1 ∧ RP.Fits D k e} (RP.critical D k)
+RP.ccei_lub {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] :
+  IsLUB {e | 0 ≤ e ∧ e ≤ 1 ∧ RP.eGARP D e} (RP.CCEI D)
+RP.loss_glb {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] (k : ℕ) : IsGLB (RP.losses D k) (1 - RP.critical D k)
+RP.loss_minimum {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] (k : ℕ) :
+  IsLeast (RP.losses D k) (1 - RP.critical D k) ↔ RP.Fits D k (RP.critical D k)
+RP.singleton_bound {I G : Type} [Fintype I] [Fintype G] (D : RP.Data I G) (i : I) {e : ℝ} (he : e ≤ 1) :
+  RP.deletions D e ≤ Fintype.card I - 1
+RP.critical_mono {I G : Type} [Fintype I] [Fintype G] (D : RP.Data I G) : Monotone (RP.critical D)
+RP.above_budget {I G : Type} [Fintype I] [Fintype G] (D : RP.Data I G) (k : ℕ) {e : ℝ} (he : e ≤ 1) :
+  k < RP.deletions D e ↔ RP.critical D k < e ∨ RP.critical D k = e ∧ ¬RP.Fits D k (RP.critical D k)
+RP.canonical_active {I G : Type} [Fintype I] [Fintype G] (D : RP.Data I G) {n : ℕ} {e : ℝ} (he : e ≤ 1)
+  (i : Fin (n + 1)) : i ∈ RP.active (RP.canonical D n) e ↔ i ≠ 0 ∧ ↑i ≤ RP.deletions D e
+RP.representation {I G : Type} [Fintype I] [Fintype G] (D : RP.Data I G) {n : ℕ} (hn : Fintype.card I = n + 1) {e : ℝ}
+  (he : e ≤ 1) : RP.deletions (RP.stair (RP.canonical D n)) e = RP.deletions D e
+RP.profile_preserved {I G : Type} [Fintype I] [Fintype G] (D : RP.Data I G) {n : ℕ} (hn : Fintype.card I = n + 1)
+  (k : ℕ) : RP.critical (RP.stair (RP.canonical D n)) k = RP.critical D k
+RP.plateau_profile (n : ℕ) (t : ℝ) (ht : 0 < t) (hu : t ≤ 1) (b : Bool) {e : ℝ} (he : e ≤ 1) :
+  RP.deletions (RP.stair (RP.plateau n t ht hu b)) e = if t < e ∨ t = e ∧ b = true then n else 0
+RP.plateau_ccei {n : ℕ} (hn : 0 < n) (t : ℝ) (ht : 0 < t) (hu : t ≤ 1) (b : Bool) :
+  RP.CCEI (RP.stair (RP.plateau n t ht hu b)) = t
+RP.endpoint_extreme {n : ℕ} (hn : 0 < n) :
+  have D' := RP.stair (RP.plateau n 1 ⋯ ⋯ true);
+  RP.CCEI D' = 1 ∧ RP.deletions D' 1 = n ∧ ¬RP.GARP D'
+RP.stair_pos {n : ℕ} (S : RP.Schedule n) (i j : Fin (n + 1)) : 0 < RP.stairPrice S i j
+RP.stair_ratio {n : ℕ} (S : RP.Schedule n) (i j : Fin (n + 1)) : RP.ratio (RP.stair S) i j = RP.stairPrice S i j
+RP.mem_active {n : ℕ} (S : RP.Schedule n) (e : ℝ) (i : Fin (n + 1)) :
+  i ∈ RP.active S e ↔ i ≠ 0 ∧ (S.t i < e ∨ S.t i = e ∧ S.mark i = true)
+RP.active_pair {n : ℕ} (S : RP.Schedule n) {i j : Fin (n + 1)} {s : Finset (Fin (n + 1))} {e : ℝ}
+  (h : RP.Pass (RP.stair S) s e) (hij : i < j) (hi : i ∉ s) (hj : j ∉ s) : j ∉ RP.active S e
+RP.stair_lower {n : ℕ} (S : RP.Schedule n) {s : Finset (Fin (n + 1))} {e : ℝ} (h : RP.Pass (RP.stair S) s e) :
+  (RP.active S e).card ≤ s.card
+RP.no_ascent {n : ℕ} (S : RP.Schedule n) {i j k : Fin (n + 1)} {s : Finset (Fin (n + 1))} {e : ℝ} (hi : e < S.t i)
+  (hj : j < i) (hp : Relation.ReflTransGen (RP.Edge (RP.stair S) s e) j k) : k < i
+RP.stair_upper {n : ℕ} (S : RP.Schedule n) {e : ℝ} (hu : e ≤ 1) : RP.Pass (RP.stair S) (RP.active S e) e
+RP.staircase {n : ℕ} (S : RP.Schedule n) {e : ℝ} (he : e ≤ 1) : RP.deletions (RP.stair S) e = (RP.active S e).card
+RP.staircase_inverse {n : ℕ} (S : RP.Schedule n) (i : Fin (n + 1)) (hi : i ≠ 0) :
+  RP.critical (RP.stair S) (↑i - 1) = S.t i
+RP.cost_cont {G : Type} [Fintype G] (p : G → ℝ) : Continuous (RP.cost p)
+RP.rational_garp {I G : Type} [Fintype G] (D : RP.Data I G) (h : RP.Rational D) : RP.GARP D
+RP.cost_mix {G : Type} [Fintype G] (p x y : G → ℝ) (a b : ℝ) :
+  RP.cost p (a • x + b • y) = a * RP.cost p x + b * RP.cost p y
+RP.utility_le {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] [Nonempty I] (u l : I → ℝ) (x : G → ℝ) (i : I) :
+  RP.utility D u l x ≤ RP.plane D u l i x
+RP.utility_cont {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] [Nonempty I] (u l : I → ℝ) :
+  Continuous (RP.utility D u l)
+RP.utility_piecewise {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] [Nonempty I] (u l : I → ℝ) :
+  RP.Piecewise (RP.utility D u l)
+RP.utility_concave {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] [Nonempty I] (u l : I → ℝ) :
+  ConcaveOn ℝ Set.univ (RP.utility D u l)
+RP.utility_lns {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] [Nonempty I] (u l : I → ℝ)
+  (hl : ∀ (i : I), 0 < l i) : RP.LNS (RP.utility D u l)
+RP.afriat_regular {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] [Nonempty I] (h : RP.Afriat D) : RP.Regular D
+RP.regular_rational {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] [Nonempty I] (h : RP.Regular D) :
+  RP.Rational D
+RP.afriat_theorem {I G : Type} [Fintype G] (D : RP.Data I G) [Fintype I] [Nonempty I] :
+  (RP.GARP D ↔ RP.Afriat D) ∧
+    (RP.Afriat D ↔ RP.Regular D) ∧ (RP.Regular D ↔ RP.Rational D) ∧ (RP.Rational D ↔ RP.GARP D)

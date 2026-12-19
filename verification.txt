@@ -1,0 +1,14 @@
+WARP separations n=3..12 and two-way indifference: PASS
+All 729 ternary off-diagonal 3x3 matrices: PASS
+All 216 ordered three-observation panels on six price/bundle pairs: PASS
+Five-row example: CCEI=1/3, HM=1, d(1/3,1/2,2/3,5/6,1)=(0,1,2,3,4)
+Separate nonnested example: unique deletions {0} at 1/2 and {1,2} at 1
+Afriat certificates: 351
+budget endpoints: 4527
+datasets: 1318
+excluded: 1027
+marked schedules: 351
+reconstructions: 945
+simple cycles: 28772
+subset tests: 111258
+PASS | exact rational arithmetic | no tolerance or random sampling

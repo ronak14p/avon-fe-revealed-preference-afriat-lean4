@@ -1,0 +1,404 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,left=1.12in,right=1.12in,top=1in,bottom=1in,headheight=15pt]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,microtype,fancyhdr,xcolor,tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The shape of revealed preference repair},pdfsubject={Afriat rationalization and joint efficiency and deletion frontiers}}
+\definecolor{ink}{HTML}{172E46}
+\definecolor{accent}{HTML}{00675F}
+\definecolor{hot}{HTML}{BB4828}
+\definecolor{subtle}{HTML}{506479}
+\definecolor{rulegray}{HTML}{D5DFE3}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{subtle}REVEALED PREFERENCE}
+\fancyhead[R]{\small\color{subtle}Efficiency and observation deletion}
+\fancyfoot[R]{\small\sffamily\color{accent}\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{lem}[thm]{Lemma}
+\newcommand{\start}[1]{\newpage\section[#1]{\color{ink}#1}}
+\newcommand{\para}[1]{\par\medskip\noindent{\bfseries\color{accent}#1}\quad}
+\newcommand{\figtext}[2]{\par\noindent{\small\color{subtle}\textbf{Figure #1.} #2}\par}
+\newcommand{\formal}[1]{\par\medskip\noindent{\color{subtle}\footnotesize\sffamily Lean\quad\texttt{#1}}\par}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\fit}{\operatorname{Fit}}
+\newcommand{\pass}{\operatorname{Pass}}
+\newcommand{\G}{\mathrm{GARP}}
+\newcommand{\hm}{\mathrm{HM}}
+\newcommand{\ccei}{\mathrm{CCEI}}
+\newcommand{\art}[3]{\par\medskip\noindent\hangindent=1.3em\hangafter=1 #1. \href{#2}{#3}\par}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1.15em}
+\linespread{1.09}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\noindent{\sffamily\small\bfseries\color{accent}CONSUMER THEORY \quad / \quad FORMAL ECONOMICS}
+\par\vspace{13pt}
+\noindent{\LARGE\bfseries\color{ink}The shape of revealed preference repair\par}
+\smallskip
+\noindent{\large\color{subtle}Afriat rationalization, efficiency thresholds and observation deletion}
+\par\medskip\hrule\medskip
+\noindent\textbf{Abstract.}
+How many purchases must an analyst set aside to pass a revealed preference test at a given cost efficiency? We characterize all possible answers jointly over efficiency levels. With $N$ observations the minimum deletion count is a sum of $N-1$ indicators, each switching at a positive threshold with a specified treatment of equality. Conversely, every such schedule is realized by $N$ unit bundles and a strictly positive price matrix. The construction preserves the full curve of any given dataset, even when several thresholds coincide. In particular, a critical cost efficiency index of one can coexist with a need to remove all but one observation. A Lean formalization derives the result alongside Afriat's theorem. Independent calculations test the construction using exact rational arithmetic.
+
+\para{The economic question}
+Consider an experiment in which a subject buys one bundle from each of several budgets. An analyst who accepts small expenditure discrepancies can shrink the budget used to test each comparison. An analyst who suspects a few faulty records can instead omit whole observations. These allowances answer different questions. A single inconsistent pair may force a large budget reduction yet disappear when either observation is omitted. Many nearly tied pairs can demand extensive deletion at full efficiency.
+
+Let $d(e)$ denote the least number of omissions that suffice when each comparison budget is scaled by $e\in[0,1]$. Its value at one gives the observation loss. The supremum of the zero region gives the critical cost efficiency index. The intervening values disclose what a combination of the two allowances buys. We show that each unit of allowable deletion has its own efficiency threshold. The threshold alone leaves one economically relevant question open. Can that exact efficiency be achieved?
+
+\para{Contribution}
+The main results are the realization and converse in Sections 6 and 7. They describe the range of entire curves with the observation count held fixed and the goods dimension allowed to vary. Sections 1--3 establish the utility foundations. Sections 4 and 5 derive the two optimization problems from the same expenditure graph. Sections 8--10 give a worked example, interpretation and independent checks.
+
+\start{Budgets, ties and three axioms}
+Take a finite nonempty set $I$ of $N$ observations and a finite set of goods $G$. Prices $p_i\in\R_{++}^{G}$ and bundles $x_i\in\R_+^{G}$ satisfy $B_i=p_i\cdot x_i>0$. A repeated bundle retains its observation index. Define
+\[
+ a_{ij}=p_i\cdot x_j,\qquad r_{ij}=a_{ij}/B_i,\qquad
+ iRj\iff r_{ij}\le1,\qquad iPj\iff r_{ij}<1.
+\]
+Thus $iRj$ says that the bundle chosen at $j$ was affordable at $i$. Every $r_{ij}$ is positive because some coordinate of $x_j$ is positive. We have $r_{ii}=1$. Rescaling any price row by a positive constant preserves all ratios.
+
+Write $R^*$ for reachability, allowing paths of length zero. We use the single-valued choice versions of the weak and strong axioms associated with Samuelson (1938) and Houthakker (1950), and the generalized axiom of Varian (1982).
+\[
+\begin{array}{ll}
+ \mathrm{WARP} & iRj,\ jRi \ \Longrightarrow\ x_i=x_j,\\
+ \mathrm{SARP} & iR^*j,\ jRi \ \Longrightarrow\ x_i=x_j,\\
+ \mathrm{GARP} & iR^*j \ \Longrightarrow\ \neg jPi.
+\end{array}
+\]
+SARP implies WARP by taking a single edge. It implies GARP because equal bundles cost the same in every price row. A two-way expenditure tie between different bundles violates WARP under this convention.
+
+\begin{center}
+\begin{tikzpicture}[>=stealth,thick,scale=.92]
+\tikzset{obs/.style={circle,draw=ink,text=ink,minimum size=7.5mm,inner sep=1pt}}
+\node[obs] (a) at (0,0) {0}; \node[obs] (b) at (2.5,0) {1}; \node[obs] (c) at (1.25,1.45) {2};
+\draw[->,hot] (a)--node[below] {$1/2$}(b);
+\draw[->,hot] (b)--node[right] {$1/2$}(c);
+\draw[->,hot] (c)--node[left] {$1/2$}(a);
+\node[obs] (d) at (6,.58) {0}; \node[obs] (f) at (8.7,.58) {1};
+\draw[->,accent] (d) to[bend left=25] node[above] {$1$} (f);
+\draw[->,accent] (f) to[bend left=25] node[below] {$1$} (d);
+\end{tikzpicture}
+\end{center}
+\figtext{1}{Edges carry expenditure ratios. The left cycle defeats GARP while every pair passes WARP. The right pair passes GARP and defeats WARP. Self-loops are omitted.}
+
+\para{Exact separation}
+For each $N\ge3$ take $N$ goods, $x_i$ the $i$th unit vector, and diagonal prices one. Set prices on $0\to1\to2\to0$ to $1/2$ and all other off-diagonals to two. This realizes the left graph with any extra observations isolated. No distinct pair is mutually affordable. The path $0R1R2$ and $2P0$ violate GARP and hence SARP. For the right graph, two unit bundles at the same price vector $(1,1)$ yield no strict edge at all.
+\formal{sarp\_warp,\quad sarp\_garp,\quad warp\_separation,\quad garp\_separation}
+
+\start{A geometric certificate for Afriat's inequalities}
+The classical theorem of Afriat (1967), in the GARP formulation of Varian (1982), replaces a utility search on a continuum by a system with $2N$ unknowns. The construction below gives one solution directly from the graph. It permits equality of expenditures throughout.
+
+\begin{thm}[Finite rationalization]
+The following conditions are equivalent.
+\begin{enumerate}
+\item The data satisfy GARP.
+\item There are levels $U_i\in\R$ and multipliers $\lambda_i>0$ such that
+\begin{equation}
+ U_j\le U_i+\lambda_i\Delta_{ij},\qquad
+ \Delta_{ij}=a_{ij}-B_i,\qquad i,j\in I. \label{ineq}
+\end{equation}
+\item A continuous, concave, locally nonsatiated utility that is a finite minimum of affine forms rationalizes the purchases.
+\item Some locally nonsatiated utility rationalizes the purchases.
+\end{enumerate}
+\end{thm}
+
+\para{From paths to levels}
+Put $T_i=\{j:iR^*j\}$ and $h_i=\card{T_i}$. If $\Delta_{ij}\le0$, prepending $iRj$ to any path from $j$ gives $T_j\subseteq T_i$. If $\Delta_{ij}<0$, then $i\in T_i$ and GARP excludes $i$ from $T_j$. Hence $h_j<h_i$. This argument assigns the same rank to all observations in a common mutually reachable class, with no tie-breaking.
+
+Let $m$ and $M$ be the minimum and maximum of the positive numbers in $\{1\}\cup\{|\Delta_{ij}|:i,j\in I\}$. The extra one deals with the zero matrix. Define
+\begin{equation}
+ q=\frac{m}{m+M},\qquad U_i=-q^{h_i},\qquad \lambda_i=q^{h_i}/m .
+ \label{geo}
+\end{equation}
+We have $0<q<1$. For a positive gap the right side of \eqref{ineq} is nonnegative, since the gap is at least $m$. For a zero gap the rank inequality gives $U_j\le U_i$. For a negative gap the rank drops by at least one. Consequently
+\[
+ q^{h_j}\ \ge\ q^{h_i}/q
+       = q^{h_i}(1+M/m)
+       \ \ge\ q^{h_i}(1-\Delta_{ij}/m).
+\]
+Changing signs gives precisely \eqref{ineq}. The resulting slopes can differ considerably in scale. The formula supplies an existence certificate and requires no claim about numerical conditioning or uniqueness.
+\formal{sub\_reach,\quad rank\_drop,\quad gap\_bounds,\quad geometric\_support,\quad garp\_afriat}
+
+\start{From a certificate to utility and back}
+A utility $v$ rationalizes the purchases if $v(y)\le v(x_i)$ whenever $y\ge0$ and $p_i\cdot y\le B_i$. Local nonsatiation means that for each $x\ge0$ and $\varepsilon>0$ some $y\ge0$ satisfies $\|y-x\|_\infty<\varepsilon$ and $v(y)>v(x)$. The neighborhood is relative to the consumption set, including at a corner.
+
+\para{The lower envelope}
+Given \eqref{ineq}, take
+\begin{equation}
+ L_i(x)=U_i+\lambda_i(p_i\cdot x-B_i),\qquad v(x)=\min_{i\in I}L_i(x).
+ \label{env}
+\end{equation}
+At $x_j$, every plane is at least $U_j$ and plane $j$ equals $U_j$. Thus $v(x_j)=U_j$. On budget $i$, $v(y)\le L_i(y)\le U_i$. This proves maximization even when several planes are simultaneously active.
+
+The finite minimum is continuous. For $a,b\ge0$ with $a+b=1$, each plane at $ax+by$ equals $aL_i(x)+bL_i(y)\ge av(x)+bv(y)$. Taking the minimum gives concavity. Each plane is affine with intercept $U_i-\lambda_i B_i$ and price coefficients $\lambda_i p_i$. We use the economic term \emph{piecewise linear} in this piecewise affine sense.
+
+\begin{center}
+\begin{tikzpicture}[x=1.18cm,y=.49cm,>=stealth]
+\draw[->,subtle] (0,0)--(7.4,0) node[right] {$s$};
+\draw[->,subtle] (0,0)--(0,5.3) node[above] {$v$};
+\draw[rulegray,thick] (0,.4)--(3.6,5.08);
+\draw[rulegray,thick] (0,1.8)--(6.8,5.88);
+\draw[rulegray,thick] (0,3.8)--(7,4.5);
+\draw[accent,line width=1.7pt] (0,.4)--(2,3)--(4,4.2)--(7,4.5);
+\fill[hot] (2,3) circle (2pt); \fill[hot] (4,4.2) circle (2pt);
+\node[below right,accent] at (4.5,4.15) {\small lower envelope};
+\end{tikzpicture}
+\end{center}
+\figtext{2}{A schematic slice along an increasing ray. Three strictly increasing planes yield a concave envelope. Kinks allow a change in the supporting price row.}
+
+\para{Strict improvement and necessity}
+For $y=x+(\varepsilon/2)\mathbf 1$, every plane rises strictly since prices and multipliers are positive and the goods set is nonempty. Take a minimizing plane at $y$ to see $v(x)<v(y)$. This proves local nonsatiation and completes the construction.
+
+Conversely, maximization gives $v(x_i)\ge v(x_j)$ along weak paths. If $jPi$, continuity of expenditure places a neighborhood of $x_i$ strictly within budget $j$. Local nonsatiation supplies a feasible improvement there, forcing $v(x_j)>v(x_i)$. This contradiction proves GARP and finishes Theorem 1.
+\formal{utility\_piecewise,\quad utility\_lns,\quad rational\_garp,\quad afriat\_theorem}
+
+\start{Uniform efficiency and whole observations}
+Fix a deletion set $S\subseteq I$. All comparisons in this section take place on the surviving indices $I\setminus S$. At efficiency $e\in[0,1]$, set
+\[
+ iR_ej\iff r_{ij}\le e,\qquad iP_ej\iff r_{ij}< e.
+\]
+Write $\pass(S,e)$ if no strict edge $iP_ej$ has a weak path from $j$ back to $i$. The test $\pass(\varnothing,e)$ is $e$-GARP. Both comparisons use the scaled budget $eB_i$. At $e=1$ this recovers ordinary GARP. At zero it passes automatically. For $e<1$ the purchased bundle itself costs more than the comparison budget, so interpreting the test as ordinary choice on that smaller budget would be incorrect.
+
+\para{Two indices}
+Following the efficiency tradition of Afriat (1973) and Varian (1990), and the observation selection approach of Houtman and Maks (1985), define
+\begin{align}
+ d(e)&=\min\{\card S:\pass(S,e)\}, &\hm&=N-d(1),\label{del}\\
+ \beta_k&=\sup\{e\in[0,1]:d(e)\le k\}, &\ccei&=\beta_0.\label{eff}
+\end{align}
+Here $\card S$ counts removed observations. HM is a retained count, with no normalization by sample size. The original Houtman--Maks paper seeks maximal subsets satisfying the strong axiom. We use the GARP version, allowing the ties in Figure 1. A maximum-cardinality passing subset always exists by finiteness. Retaining a singleton shows $0\le d(e)\le N-1$.
+
+\begin{prop}[Obstruction sets]
+Call $V\subseteq I$ an obstruction at $e$ if the subpanel on $V$ fails $e$-GARP. Then $d(e)$ is the minimum number of indices meeting every obstruction. Moreover $d(e)$ is nondecreasing in $e$.
+\end{prop}
+\begin{proof}
+A passing survivor set has only passing subsets, as every surviving path was already present. Thus the deleted indices meet each obstruction. Conversely, if the surviving set failed, it would itself be a missed obstruction. Decreasing $e$ can only delete weak or strict edges. Any set that sufficed before the decrease therefore still suffices.
+\end{proof}
+An equivalent list of constraints uses the vertex sets of violating cycles. Every violation has a strict edge with a weak return path. Removing repetitions from the return path preserves its endpoints and leaves a simple directed cycle containing that strict edge. This also explains why counting offending pairs alone can miss the required repair.
+\formal{full\_pass,\quad hm\_maximum,\quad deletion\_mono,\quad transversal\_min,\quad singleton\_bound}
+
+\start{Cycle bottlenecks and the cost of repair}
+For each survivor cycle $C$ of length at least two let $b(C)=\max_{ij\in C}r_{ij}$ and $\ell(C)=\min_{ij\in C}r_{ij}$, where $ij$ ranges over directed edges. A cycle obstructs at $e$ precisely if $b(C)\le e$ and $\ell(C)<e$. Call a level $t$ \emph{blocked for $k$} if every deletion of at most $k$ observations leaves a cycle with $b(C)\le t$. This definition uses only weak comparisons.
+
+\begin{thm}[Budget frontier]
+For each integer $k\ge0$, the threshold in \eqref{eff} satisfies
+\begin{align}
+ \beta_k&=\min\big(\{1\}\cup\{t:t\text{ is blocked for }k\}\big) \label{block}\\
+ &=\max_{\card S\le k}\ \min\big(\{1\}\cup
+       \{b(C):C\text{ survives }S\}\big).\label{minmax}
+\end{align}
+One fixed $S$ within budget passes for all $e<\beta_k$. No such set passes above $\beta_k$. At equality one must check whether some admissible $S$ leaves only cycles with $b(C)>\beta_k$ or $\ell(C)\ge\beta_k$.
+\end{thm}
+\begin{proof}
+Let $c_S$ be the inner minimum in \eqref{minmax}. For $e<c_S$ no cycle is weak throughout. At $c_S<e\le1$ a minimizing cycle is strictly affordable on every edge. Thus $c_S$ is the supremum for this deletion set. There are finitely many sets, so a maximizing set works simultaneously below the largest $c_S$. If this largest value is below one, every allowed deletion leaves a cycle at that value and some deletion avoids all cycles at any smaller level. If the largest value is one, the cap suffices. This proves both formulas. The equality test follows directly from the two cycle inequalities.
+\end{proof}
+
+Every cutoff is positive and belongs to $\{1\}\cup\{r_{ij}\}$. The formal proof works with paths instead of cycle lists. For a blocked level, rounding down to the largest ratio at or below it preserves every weak edge. Existence of such a ratio follows from any witness cycle. This reduces the minimum to a finite grid.
+
+\para{The loss}
+Let $\mathcal L_k=\{1-e:0\le e\le1,\ d(e)\le k\}$. Then
+\[
+ \inf\mathcal L_k=1-\beta_k,\qquad
+ 1-\beta_k\in\mathcal L_k\ \Longleftrightarrow\ d(\beta_k)\le k.
+\]
+In particular, the efficiency loss with no omissions can have an infimum and no minimum. The same distinction matters for each positive deletion budget.
+\formal{bottleneck\_min,\quad best\_subsample,\quad sharp\_frontier,\quad loss\_glb,\quad loss\_minimum}
+
+\start{Realizing a prescribed schedule}
+Fix $n=N-1$. Choose arbitrary ordered thresholds $0<t_1\le\cdots\le t_n\le1$ and arbitrary bits $z_1,\ldots,z_n\in\{0,1\}$. For each efficiency let
+\begin{equation}
+ A(e)=\{j\in\{1,\ldots,n\}:t_j<e\text{ or }(t_j=e\text{ and }z_j=1)\}.
+ \label{active}
+\end{equation}
+A bit of one counts that step at equality. The bits need no ordering, even when thresholds agree. Index zero serves as an anchor and is never active.
+
+\begin{thm}[Realization]
+There is a dataset with $N$ observations and $N$ goods for which $d(e)=\card{A(e)}$ at every $e\in[0,1]$ and $\beta_{j-1}=t_j$ for $1\le j\le n$. One can select optimal deletion sets nested in $e$.
+\end{thm}
+
+\begin{proof}
+Use unit bundles and set the price of good $j$ in row $i$ to
+\begin{equation}
+ p_{ij}=\begin{cases}
+ 1&i=j,\\
+ t_j&i<j,\\
+ t_i/(1+z_i)&i>j .
+ \end{cases} \label{prices}
+\end{equation}
+Prices are positive, expenditures are one and $r_{ij}=p_{ij}$.
+
+\emph{Lower bound.} For $i<j$ with $j$ active, the forward edge costs $t_j\le e$ and the reverse costs $t_j/(1+z_j)<e$. Thus at most one member of $\{0\}\cup A(e)$ can survive. Every passing set of deletions has size at least $\card{A(e)}$.
+
+\emph{Upper bound.} Delete $A(e)$. A remaining strict edge cannot go up in index, since that would activate its destination. A strict edge from $i$ down to $j$ requires $t_i>e$. Indeed, $t_i<e$ activates $i$, and at $t_i=e$ a strict downward edge requires the bit to be one, again activating $i$. From any $j<i$, no weak path can reach $i$. Its first upward crossing to $b\ge i$ would cost $t_b\ge t_i>e$. This excludes every strict edge with a return path. The sets in \eqref{active} are nested and attain the bound.
+
+Finally, below $t_j$ only indices less than $j$ can be active. Above $t_j$ at least the first $j$ indices are active. The supremum for budget $j-1$ is $t_j$, also when $t_j=1$.
+\end{proof}
+The anchor prevents saving a deletion by preserving one active index. The order of prices prevents the remaining cheap downward comparisons from combining into a violation.
+\formal{active\_pair,\quad stair\_lower,\quad no\_ascent,\quad stair\_upper,\quad staircase,\quad staircase\_inverse}
+
+\start{A representation of every finite repair curve}
+The construction also yields a converse. An analyst can replace an arbitrary panel by a square price matrix of the form \eqref{prices} without changing any minimum deletion count. This assertion concerns the curve alone. It imposes no restriction on which observations are optimally removed in the original panel.
+
+\begin{thm}[Representation]
+For fixed $N\ge1$ and unrestricted finite goods dimension, the attainable functions $d:[0,1]\to\{0,\ldots,N-1\}$ are exactly the functions in \eqref{active} counted by cardinality. Every panel has a representative with $N$ unit bundles and $N$ strictly positive price vectors.
+\end{thm}
+
+\begin{proof}
+Write $d_D$ and $\beta_k(D)$ for a given panel. The feasible sets in \eqref{eff} expand with $k$, so the cutoffs are nondecreasing. For $j=1,\ldots,N-1$, define
+\begin{equation}
+ t_j=\beta_{j-1}(D),\qquad z_j=\ind\{d_D(t_j)>j-1\}.
+ \label{encoding}
+\end{equation}
+This is a valid schedule because every cutoff lies in $(0,1]$. For any $e$ and any such $j$, Theorem 3 gives
+\[
+ \begin{aligned}
+ j\le d_D(e)
+ &\iff e>\beta_{j-1}(D)\\[-2pt]
+ &\phantom{\iff}\quad\text{or }\big(e=\beta_{j-1}(D)\text{ and }d_D(e)>j-1\big)\\
+ &\iff j\in A(e).
+ \end{aligned}
+\]
+Since $d_D(e)\le N-1$, exactly $d_D(e)$ positive indices satisfy this inequality. Theorem 4 now realizes the entire original curve. The other direction is the construction in that theorem. For $N=1$ the empty schedule gives the constant zero curve.
+\end{proof}
+
+\para{Repeated thresholds}
+Suppose $m$ entries equal $t$ and $a$ entries are smaller. Just below $t$ the distance is $a$. At $t$ it is $a$ plus the number of marked entries in the block. Immediately above an interior $t$ it is $a+m$. Thus any integer between the one-sided values can occur at the point itself. Formula \eqref{encoding} places the marked entries first within each tied block. Permuting their bits changes the matrix but preserves the counts.
+
+\para{What is preserved}
+Every budget supremum and its attainment follow from the curve. The graph, the goods dimension, welfare comparisons and the identities of indispensable purchases need not be preserved. In particular the nested choice of optimal deletions in Theorem 4 is a property of the representative.
+\formal{critical\_mono,\quad above\_budget,\quad canonical\_active,\quad representation,\quad profile\_preserved}
+
+\start{A five-purchase example and a sharp extreme}
+Take $t=(1/3,2/3,2/3,1)$ and $z=(0,1,0,1)$. For unit bundles the price matrix and selected optima from \eqref{active} are
+\[
+\begin{pmatrix}
+1&1/3&2/3&2/3&1\\
+1/3&1&2/3&2/3&1\\
+1/3&1/3&1&2/3&1\\
+2/3&2/3&2/3&1&1\\
+1/2&1/2&1/2&1/2&1
+\end{pmatrix}
+\qquad
+\begin{array}{ccl}
+\toprule
+e & d(e)& A(e)\\
+\midrule
+1/3&0&\varnothing\\
+1/2&1&\{1\}\\
+2/3&2&\{1,2\}\\
+5/6&3&\{1,2,3\}\\
+1&4&\{1,2,3,4\}\\
+\bottomrule
+\end{array}
+\]
+At $2/3$, the edges from zero to purchases 2 and 3 have the same cost. Only purchase 2 returns strictly below the threshold. Removing 1 and 2 leaves 0 and 3 tied. Purchase 4 has cheap comparisons downward but no weak return path.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=.91\linewidth,height=5.35cm,xmin=0,xmax=1.04,ymin=-.32,ymax=4.35,
+ axis lines=left,axis line style={subtle},tick style={subtle},ymajorgrids,grid style={rulegray},
+ xtick={0,.333333,.666667,1},xticklabels={$0$,$1/3$,$2/3$,$1$},ytick={0,1,2,3,4},
+ xlabel={Efficiency $e$},ylabel={Deletions $d(e)$},label style={font=\small},tick label style={font=\small}]
+\addplot[accent,line width=1.6pt] coordinates {(0,0) (.333333,0)};
+\addplot[accent,line width=1.6pt] coordinates {(.333333,1) (.666667,1)};
+\addplot[accent,line width=1.6pt] coordinates {(.666667,3) (1,3)};
+\addplot[only marks,mark=*,mark size=2.8pt,accent,mark options={fill=white,line width=.95pt}]
+ coordinates {(.333333,1) (.666667,1) (.666667,3) (1,3)};
+\addplot[only marks,mark=*,mark size=2.8pt,hot] coordinates {(0,0) (.333333,0) (.666667,2) (1,4)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\figtext{3}{Filled points give actual values. At $2/3$ the limit from the left is one, the value is two and the limit from the right is three. The endpoint at one is a separate jump.}
+
+\para{Identical suprema, different decisions}
+The CCEI is $1/3$, attained, and the largest fully consistent subset contains one purchase. Budgets of one and two deletions both have supremum $2/3$. Only the second budget permits that efficiency. A report giving just the two suprema would leave this distinction invisible.
+
+\para{Sharpness at the cap}
+Set all $N-1$ labels equal to $t$ and all bits to $z$. For $N\ge2$ the CCEI is $t$. Distance is zero below $t$, equals $z(N-1)$ at $t$ and is $N-1$ above $t$. Taking $t=1$ and $z=1$ gives unit CCEI and maximum full-efficiency deletion loss. Every $e<1$ passes on the whole panel. Changing only the bits to zero makes the entire panel pass at one as well.
+\formal{plateau\_profile,\quad plateau\_ccei,\quad endpoint\_extreme}
+
+\start{What a repair curve leaves unidentified}
+The same $d(e)$ can arise in panels with quite different optimal deletion sets. In particular, increasing the target efficiency can make it optimal to reinstate a purchase that was uniquely optimal to discard at a lower target.
+
+\para{An example without nested optima}
+Take five unit bundles, diagonal prices one and symmetric off-diagonal prices. Give pairs $\{0,1\}$ and $\{0,2\}$ price $1/3$ in both directions, and pairs $\{1,3\}$ and $\{2,4\}$ price $2/3$. Give all other distinct pairs price two. At $e=1/2$ or $e=1$, every affordable off-diagonal edge has a strict reverse edge. Passing therefore requires covering all affordable pairs.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small}]
+\tikzset{kept/.style={circle,draw=ink,text=ink,fill=white,minimum size=7mm},
+removed/.style={circle,draw=hot,fill=hot,text=white,minimum size=7mm}}
+\foreach \y in {0,1.55}{
+ \draw[accent,line width=1.5pt] (2,\y)--(6,\y);
+ \node[kept] at (0,\y){3}; \node[kept] at (8,\y){4};
+}
+\draw[hot,line width=1.5pt] (.35,0)--(2,0) (6,0)--(7.65,0);
+\node[kept] at (2,1.55){1}; \node[kept] at (6,1.55){2};
+\node[removed] at (4,1.55){0};
+\node[removed] at (2,0){1}; \node[removed] at (6,0){2};
+\node[kept] at (4,0){0};
+\node[anchor=east] at (-.6,1.55){$e=1/2$};
+\node[anchor=east] at (-.6,0){$e=1$};
+\end{tikzpicture}
+\end{center}
+\figtext{4}{Each segment denotes a mutually strict pair. Filled vertices are the unique smallest deletion sets. The middle observation returns as the comparison budgets expand.}
+
+At $1/2$, only index 0 covers both pairs alone. At one, the two disjoint outer pairs require two deletions. Neither deletion can be 0 if the total is two, so the middle edges force deletions 1 and 2. Thus no choice of optimal sets is nested across these two levels. Theorem 5 nevertheless supplies a panel with exactly the same curve and nested optima.
+
+\para{Implications for reporting}
+For each budget it is useful to report a cutoff, a flag recording attainment and at least one passing set when the cutoff is attained. Where the cutoff is excluded, one can report a fixed set that works below it and a failure certificate at equality. If an analyst instead imposes a persistent list of excluded records as efficiency varies, the pointwise optima need not describe a feasible policy.
+
+A deletion is a statement about consistency. Even when the minimizing set is unique, the exercise does not establish that the removed purchases were recorded incorrectly. Likewise the common efficiency factor describes a uniform relaxation of revealed comparisons. Giving it a structural welfare interpretation requires further assumptions about the decision problem.
+
+\start{Formal and computational verification}
+The formal development uses Lean 4.33.1 and Mathlib. Quantities and prices are real vectors indexed by finite types. The structure \texttt{Data} stores strict positivity of prices, nonnegative consumption and positive expenditure. The utility construction separately requires a nonempty observation type. The order results also handle the empty survivor set. Paths use reflexive transitive closure with both endpoints of each edge required to survive.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Module & Main argument & Theorems\\
+\midrule
+Core & Ratios, implication tests and geometric supports & 12\\
+Utility & Envelope and rationalization & 11\\
+Frontier & Scaled comparisons, optimal counts and cutoffs & 25\\
+Certificates & Cycle minimum and hitting sets & 4\\
+Examples & Unit markets and separations & 6\\
+Staircase & Price construction and exact inverse & 9\\
+Representation & Converse, count bound and extremes & 9\\
+\midrule
+Total & Named theorem declarations & 76\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The audit prints the transitive axiom dependencies of all 76 declarations. Each uses only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The assumption ledger maps each declaration to its hypotheses, conclusion and full formal signature. The proofs use classical finite extrema. They do not require a solver, an approximation tolerance or an executable decision procedure on reals.
+
+\para{Independent computation}
+The verifier compares two calculations. The first uses raw expenditures, all survivor sets and reachability by transitive closure. The second enumerates directed simple cycles once per rotation and records the minimum and maximum normalized cost on each. It compares all critical levels and a midpoint of every intervening interval. Comparisons are constant within each such open interval.
+
+The checks cover all $3^6=729$ three-row unit markets with off-diagonal prices in $\{1/2,1,2\}$. The $6^3=216$ ordered panels use prices $(1,3)$ or $(2,1)$ with bundles $(1,0)$, $(0,2)$ or $(1,1)$, allowing repetition. All 945 curves are reconstructed and compared on a common partition. The schedule tests cover 351 schedules, pairing each sorted list of zero to four labels from $\{1/3,2/3,1\}$ with every bit pattern.
+
+Across 1,318 profile evaluations including targeted cases, the verifier compares 111,258 survivor tests and checks 4,527 budget endpoints. Of those endpoints 1,027 are excluded. It also checks 351 geometric certificates on passing full panels. The separate example in Section 9 is checked by enumeration and a direct argument. The formal representation theorem concerns counts and cutoffs.
+
+\newpage
+\section*{\color{ink}Relation to the literature}
+Samuelson (1938) and Houthakker (1950) motivate the direct and path restrictions. Afriat (1967) and Varian (1982) provide the finite rationalization foundation. The distinction between exact fit and a critical efficiency level belongs to the literature on partial efficiency and goodness of fit, including Afriat (1973) and Varian (1990). Polisson and Quah (2024) discuss the connection to cost rationalization.
+
+The finite search over expenditure ratios has direct precedent. In particular Chen, Lanier and Quah (2026, Proposition 13) obtain the full-sample cutoff by testing acyclicity on a grid. Houtman and Maks (1985) already relate maximal consistent subsets to feedback vertex sets. Our contribution is the joint range characterization in Theorems 4 and 5, including the behavior at tied cutoffs. The characterization allows the goods dimension to grow with sample size. It leaves open which schedules are attainable at a smaller fixed dimension.
+
+\section*{\color{ink}References}
+{\small
+\art{Afriat, S. N. (1967)}{https://doi.org/10.2307/2525382}{The construction of utility functions from expenditure data. \emph{International Economic Review} 8(1), 67--77.}
+\art{Afriat, S. N. (1973)}{https://econpapers.repec.org/article/ieriecrev/v_3a14_3ay_3a1973_3ai_3a2_3ap_3a460-72.htm}{On a system of inequalities in demand analysis: An extension of the classical method. \emph{International Economic Review} 14(2), 460--472.}
+\art{Chen, Y., J. Lanier and J. K.-H. Quah (2026)}{https://arxiv.org/abs/2405.08464v2}{Goodness-of-fit and utility estimation: What's possible and what's not. \emph{arXiv} 2405.08464v2.}
+\art{Houthakker, H. S. (1950)}{https://doi.org/10.2307/2549382}{Revealed preference and the utility function. \emph{Economica} 17(66), 159--174.}
+\art{Houtman, M. and J. A. H. Maks (1985)}{https://www.vvsor.nl/wp-content/uploads/2020/06/KM1985019005.pdf}{Determining all maximal data subsets consistent with revealed preference. \emph{Kwantitatieve Methoden} 19, 89--104.}
+\art{Polisson, M. and J. K.-H. Quah (2024)}{https://arxiv.org/abs/2406.10136v2}{Rationalizability, cost-rationalizability, and Afriat's efficiency index. \emph{arXiv} 2406.10136v2.}
+\art{Samuelson, P. A. (1938)}{https://doi.org/10.2307/2548838}{A note on the pure theory of consumer's behaviour. \emph{Economica} 5(17), 61--71.}
+\art{Varian, H. R. (1982)}{https://doi.org/10.2307/1912771}{The nonparametric approach to demand analysis. \emph{Econometrica} 50(4), 945--973.}
+\art{Varian, H. R. (1990)}{https://www.sciencedirect.com/science/article/pii/030440769090051T}{Goodness-of-fit in optimizing models. \emph{Journal of Econometrics} 46(1--2), 125--140.}
+}
+\end{document}
